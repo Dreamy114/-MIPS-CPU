@@ -172,7 +172,7 @@ pipeline_reg #(.Width(1))EX_ff_ID_mem_load_type(
     .clk(clk),
     .rst(rst),
     .en(EX_res_en),
-    .d_i(ID_mem_load_type_i),
+    .d_i(Stall ? 1'b0 : ID_mem_load_type_i),
     .q_o(ID_mem_load_type_o)
 );
 

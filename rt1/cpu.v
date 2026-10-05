@@ -141,12 +141,13 @@ IF_res if_res(
     .IF_pc_plus_8_o(IF_pc_plus_8)
 );
 
-assign inst_addr = IF_pc;
+
 
 IF_stage IF(
-    .clk(clk),
     .pc(IF_pc),
     .inst_rdata(inst_rdata),
+
+    .inst_addr(inst_addr),
     .IF_instr(IF_instr),
     .IF_ready_go(IF_ready_go)
 );

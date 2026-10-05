@@ -11,7 +11,7 @@ module forwarding_unit(
 );
 
 always @(*) begin
-    if(rs == MEM_rd && MEM_RegWrite && MEM_rd != 5'd0) ForwardA = 2'b01;
+    if(rs == MEM_rd && MEM_RegWrite && MEM_rd != 5'd0) ForwardA = 2'b01;//MEM数据更新，优先于WB
     else if(rs == WB_rd && WB_RegWrite && WB_rd != 5'd0) ForwardA = 2'b10;
     else ForwardA = 2'b00;
 

@@ -9,7 +9,7 @@ reg [31:0] RAM[225:0];
 
 initial begin
 
-$readmemh("D:/Project/CPU/my_CPU/memfile.dat", RAM);
+$readmemb("D:/Project/CPU/my_CPU/memfile.dat", RAM);
 
 end
 

@@ -53,7 +53,7 @@ mux4 forward_b_src_mux(
 
 mux2 a_src_mux(
 .data0(forward_a_src),
-.data1({27'b0,ID_shamt}),
+.data1({27'b0,ID_shamt}),//sll/srl/sra等位移指令
 .sel(ID_ALUSrc[0]),
 .result(a_src)
 );

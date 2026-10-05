@@ -13,7 +13,7 @@ reg cout;
 
 assign mem_addr=a+b;
 
-always @(*) begin//防溢出
+always @(*) begin//扩展为33位充当有符号比较的符号位
     if(alu_control==4'd2)begin//无符号比较
         ext_a={1'b0,a};
         ext_b={1'b0,b};

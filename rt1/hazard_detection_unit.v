@@ -22,14 +22,6 @@ always @(*) begin
             Stall = 1'b1;
         end
     end
-
-    if(MEM_MemRead && (MEM_rd != 5'b0)) begin
-        if((ID_rsUsed && (MEM_rd == ID_rs)) ||
-           (ID_rtUsed && (MEM_rd == ID_rt))) begin
-            Stall = 1'b1;
-        end
-    end
-
 end
 
 endmodule

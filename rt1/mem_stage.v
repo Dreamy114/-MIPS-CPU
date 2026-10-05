@@ -41,7 +41,7 @@ assign data_en    = EX_MemWrite | EX_MemRead;
 
 assign byte_sel = data_addr[1:0];
 
-
+//lb逻辑
 
 mux4 #(.Width(8)) byte_mux(
     .data0(data_rdata[7:0]),
@@ -59,6 +59,8 @@ always @(*) begin
         default:MEM_mem_read_data = data_rdata;
     endcase
 end
+
+//sb,sh逻辑
 
 always @(*)begin
     if(!EX_MemWrite) data_we=4'b0000;
@@ -88,8 +90,8 @@ end
 mux4 mem_forward_data_mux (
     .data0(EX_alu_result),
     .data1(MEM_mem_read_data),
-    .data2(EX_pc_plus_8),
-    .data3({EX_instr[15:0],16'b0}),
+    .data2(EX_pc_plus_8),//jal
+    .data3({EX_instr[15:0],16'b0}),//lui
     .sel(EX_MemtoReg),
     .result(mem_forward_data)
 );

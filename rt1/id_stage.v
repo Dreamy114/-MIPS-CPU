@@ -81,7 +81,7 @@ sign_ext sign_ext_u(
 zero_ext zero_ext_u(
     .imm16(IF_instr[15:0]),
     .imm32(zero_ext_imm)
-);
+);//andi,ori,xori
 
 mux2 imm_mux(
     .data0(sign_ext_imm),
@@ -94,7 +94,7 @@ mux2 imm_mux(
 
 assign Zero = (forward_a_src == forward_b_src);
 
-assign branch_taken = ($signed(forward_a_src) > 0);
+assign branch_taken = ($signed(forward_a_src) > 0);//bgtz指令跳转信号
 
 mux4 forward_a_src_mux(
     .data0(reg_read_data1),
