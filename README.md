@@ -1,0 +1,2 @@
+CPU代码在rt文件夹
+testbench在tb文件夹
