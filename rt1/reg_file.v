@@ -21,12 +21,12 @@ always @(posedge clk or posedge rst) begin
         rf[i]<= 32'b0;
         end
     end
-    else if (we) begin
+    else if (we&&wa!=5'd0) begin
         rf[wa]<= wd;
     end
 end
 
-assign rd1= rf[ra1];
-assign rd2= rf[ra2];
+assign rd1 = (ra1 == 5'd0) ? 32'b0 : rf[ra1];
+assign rd2 = (ra2 == 5'd0) ? 32'b0 : rf[ra2];
 
 endmodule

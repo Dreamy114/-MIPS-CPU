@@ -15,6 +15,7 @@ module EX_stage(
 
     output wire [31:0]EX_alu_result,
     output wire [31:0]EX_mem_addr,
+    output wire [31:0]EX_store_data,
     output wire EX_ready_go
 );
 
@@ -50,6 +51,8 @@ mux4 forward_b_src_mux(
     .sel(ForwardB),
     .result(forward_b_src)
 );
+
+assign EX_store_data = forward_b_src;
 
 mux2 a_src_mux(
 .data0(forward_a_src),

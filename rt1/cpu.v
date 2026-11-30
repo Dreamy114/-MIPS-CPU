@@ -48,9 +48,8 @@ wire [4:0]  ID_rt;
 wire        ID_ready_go;
 wire        ID_rsUsed;
 wire        ID_rtUsed;
-wire        ID_mem_load_type;
-wire        ID_op_sb;
-wire        ID_op_sh;
+wire [2:0]  ID_mem_load_type;
+wire [1:0]  ID_mem_store_type;
 
 
 wire [1:0]  ForwardA;
@@ -70,6 +69,7 @@ wire        EX_MemWrite;
 wire [3:0]  EX_alu_control;
 wire [31:0] EX_reg_read_data1;
 wire [31:0] EX_reg_read_data2;
+wire [31:0] EX_store_data;
 wire [31:0] EX_pc_plus_8;
 
 wire [4:0]  EX_rs;
@@ -79,26 +79,25 @@ wire [31:0] EX_alu_result;
 wire [31:0] EX_mem_addr;
 wire        EX_ready_go;
 wire        EX_MemRead;
-wire        EX_mem_load_type;
-wire        EX_op_sb;
-wire        EX_op_sh;
+wire [2:0]  EX_mem_load_type;
+wire [1:0]  EX_mem_store_type;
 
 
 wire [31:0] MEM_instr;
 wire [4:0]  MEM_reg_write_addr;
 wire        MEM_RegWrite;
 wire [1:0]  MEM_MemtoReg;
+wire        MEM_MemRead;
 wire        MEM_MemWrite;
 wire [31:0] MEM_pc_plus_8;
 wire [31:0] MEM_alu_result;
 wire [31:0] MEM_mem_addr;
-wire [31:0] MEM_reg_read_data2;
+wire [31:0] MEM_store_data;
 wire [31:0] MEM_mem_read_data;
 wire        MEM_ready_go;
-wire        MEM_mem_load_type;
 wire [31:0] mem_forward_data;
-wire        MEM_op_sb;
-wire        MEM_op_sh;
+wire [2:0]  MEM_mem_load_type;
+wire [1:0]  MEM_mem_store_type;
 
 
 wire [31:0] WB_instr;
@@ -176,7 +175,7 @@ ID_stage ID(
     .WB_reg_write_data(WB_reg_write_data),
     .BranchForwardA(BranchForwardA),
     .BranchForwardB(BranchForwardB),
-    .MEM_alu_result(MEM_alu_result),
+    .mem_forward_data(mem_forward_data),
     .EX_alu_result(EX_alu_result),
 
     .ID_imm(ID_imm),
@@ -197,8 +196,7 @@ ID_stage ID(
     .ID_rsUsed(ID_rsUsed),
     .ID_rtUsed(ID_rtUsed),
     .ID_mem_load_type(ID_mem_load_type),
-    .ID_op_sb(ID_op_sb),
-    .ID_op_sh(ID_op_sh)
+    .ID_mem_store_type(ID_mem_store_type)
 );
 
 branch_forwarding_unit BranchForwarding_unit(
@@ -251,8 +249,7 @@ EX_res ex_res(
     .ID_ready_go(ID_ready_go),
     .Stall(Stall),
     .ID_mem_load_type_i(ID_mem_load_type),
-    .ID_op_sb_i(ID_op_sb),
-    .ID_op_sh_i(ID_op_sh),
+    .ID_mem_store_type_i(ID_mem_store_type),
 
     .ID_instr_o(EX_instr),
     .ID_imm_o(EX_imm),
@@ -270,8 +267,7 @@ EX_res ex_res(
     .ID_rs_o(EX_rs),
     .ID_rt_o(EX_rt),
     .ID_mem_load_type_o(EX_mem_load_type),
-    .ID_op_sb_o(EX_op_sb),
-    .ID_op_sh_o(EX_op_sh)
+    .ID_mem_store_type_o(EX_mem_store_type)
 );
 
 forwarding_unit Forwarding_unit(
@@ -301,6 +297,7 @@ EX_stage EX(
 
     .EX_alu_result(EX_alu_result),
     .EX_mem_addr(EX_mem_addr),
+    .EX_store_data(EX_store_data),
     .EX_ready_go(EX_ready_go)
     
 );
@@ -317,11 +314,10 @@ MEM_res mem_res(
     .EX_pc_plus_8_i(EX_pc_plus_8),
     .EX_alu_result_i(EX_alu_result),
     .EX_mem_addr_i(EX_mem_addr),
-    .EX_reg_read_data2_i(EX_reg_read_data2),
+    .EX_store_data_i(EX_store_data),
     .EX_ready_go(EX_ready_go),
     .EX_mem_load_type_i(EX_mem_load_type),
-    .EX_op_sb_i(EX_op_sb),
-    .EX_op_sh_i(EX_op_sh),
+    .EX_mem_store_type_i(EX_mem_store_type),
 
     .EX_instr_o(MEM_instr),
     .EX_reg_write_addr_o(MEM_reg_write_addr),
@@ -332,10 +328,9 @@ MEM_res mem_res(
     .EX_pc_plus_8_o(MEM_pc_plus_8),
     .EX_alu_result_o(MEM_alu_result),
     .EX_mem_addr_o(MEM_mem_addr),
-    .EX_reg_read_data2_o(MEM_reg_read_data2),
+    .EX_store_data_o(MEM_store_data),
     .EX_mem_load_type_o(MEM_mem_load_type),
-    .EX_op_sb_o(MEM_op_sb),
-    .EX_op_sh_o(MEM_op_sh)
+    .EX_mem_store_type_o(MEM_mem_store_type)
 
 );
 
@@ -343,7 +338,7 @@ MEM_stage MEM(
     .clk(clk),
     .EX_MemWrite(MEM_MemWrite),
     .EX_MemRead(MEM_MemRead),
-    .EX_reg_read_data2(MEM_reg_read_data2),
+    .EX_store_data(MEM_store_data),
     .EX_mem_addr(MEM_mem_addr),
 
     .EX_alu_result(MEM_alu_result),
@@ -351,13 +346,10 @@ MEM_stage MEM(
     .EX_pc_plus_8(MEM_pc_plus_8),
     .EX_instr(MEM_instr),
 
-    .data_rdata(data_rdata),
-    
     .EX_mem_load_type(MEM_mem_load_type),
+    .EX_mem_store_type(MEM_mem_store_type),
 
-    .EX_op_sb(MEM_op_sb),
-    .EX_op_sh(MEM_op_sh),
-
+    .data_rdata(data_rdata),
 
     .MEM_mem_read_data(MEM_mem_read_data),
     .MEM_ready_go(MEM_ready_go),

@@ -12,11 +12,10 @@ module MEM_res(
     input wire [31:0]EX_pc_plus_8_i,
     input wire [31:0]EX_alu_result_i,
     input wire [31:0]EX_mem_addr_i,
-    input wire [31:0]EX_reg_read_data2_i,
+    input wire [31:0]EX_store_data_i,
     input wire EX_ready_go,
-    input wire EX_mem_load_type_i,
-    input wire EX_op_sb_i,
-    input wire EX_op_sh_i,
+    input wire [2:0]EX_mem_load_type_i,
+    input wire [1:0]EX_mem_store_type_i,
     
     output wire [31:0]EX_instr_o,
     output wire [4:0]EX_reg_write_addr_o,
@@ -27,10 +26,9 @@ module MEM_res(
     output wire [31:0]EX_pc_plus_8_o,
     output wire [31:0]EX_alu_result_o,
     output wire [31:0]EX_mem_addr_o,
-    output wire [31:0]EX_reg_read_data2_o,
-    output wire EX_mem_load_type_o,
-    output wire EX_op_sb_o,
-    output wire EX_op_sh_o
+    output wire [31:0]EX_store_data_o,
+    output wire [2:0]EX_mem_load_type_o,
+    output wire [1:0]EX_mem_store_type_o
 
 );
 
@@ -110,15 +108,15 @@ pipeline_reg MEM_EX_mem_addr(
     .q_o(EX_mem_addr_o)
 );
 
-pipeline_reg MEM_EX_reg_read_data(
+pipeline_reg MEM_EX_store_data(
     .clk(clk),
     .rst(rst),
     .en(MEM_res_en),
-    .d_i(EX_reg_read_data2_i),
-    .q_o(EX_reg_read_data2_o)
+    .d_i(EX_store_data_i),
+    .q_o(EX_store_data_o)
 );
 
-pipeline_reg #(.Width(1))MEM_ff_EX_mem_load_type(
+pipeline_reg #(.Width(3))MEM_ff_EX_mem_load_type(
     .clk(clk),
     .rst(rst),
     .en(MEM_res_en),
@@ -126,20 +124,12 @@ pipeline_reg #(.Width(1))MEM_ff_EX_mem_load_type(
     .q_o(EX_mem_load_type_o)
 );
 
-pipeline_reg #(.Width(1))MEM_ff_EX_op_sb(
+pipeline_reg #(.Width(2))MEM_ff_EX_mem_store_type(
     .clk(clk),
     .rst(rst),
     .en(MEM_res_en),
-    .d_i(EX_op_sb_i),
-    .q_o(EX_op_sb_o)
-);
-
-pipeline_reg #(.Width(1))MEM_ff_EX_op_sh(
-    .clk(clk),
-    .rst(rst),
-    .en(MEM_res_en),
-    .d_i(EX_op_sh_i),
-    .q_o(EX_op_sh_o)
+    .d_i(EX_mem_store_type_i),
+    .q_o(EX_mem_store_type_o)
 );
 
 endmodule

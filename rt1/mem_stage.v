@@ -4,20 +4,17 @@ module MEM_stage(
     input wire clk,
     input wire EX_MemWrite,
     input wire EX_MemRead,
-    input wire [31:0]EX_reg_read_data2,
+    input wire [31:0]EX_store_data,
     input wire [31:0]EX_mem_addr,
 
     input wire [31:0]EX_alu_result,
     input wire [1:0]EX_MemtoReg,
     input wire [31:0]EX_pc_plus_8,
     input wire [31:0]EX_instr,
+    input wire [2:0]EX_mem_load_type,
+    input wire [1:0]EX_mem_store_type,
 
     input wire [31:0] data_rdata,
-
-    input wire EX_mem_load_type,
-
-    input wire EX_op_sb,
-    input wire EX_op_sh,
 
     output reg [31:0]MEM_mem_read_data,
     output wire MEM_ready_go,
@@ -31,19 +28,24 @@ module MEM_stage(
 
 wire [1:0] byte_sel;
 wire [7:0] lb_data;
+wire [15:0] lh_data;
 
 assign MEM_ready_go = 1'b1;
 
 assign data_addr  = EX_mem_addr;
-assign data_wdata = EX_op_sb? {4{EX_reg_read_data2[7:0]}}:EX_op_sh?{2{EX_reg_read_data2[15:0]}}:EX_reg_read_data2;
+
+wire EX_op_sb = (EX_mem_store_type == 2'b01);
+wire EX_op_sh = (EX_mem_store_type == 2'b10);
+
+assign data_wdata = EX_op_sb? {4{EX_store_data[7:0]}}:EX_op_sh?{2{EX_store_data[15:0]}}:EX_store_data;
 
 assign data_en    = EX_MemWrite | EX_MemRead;
 
 assign byte_sel = data_addr[1:0];
 
-//lb逻辑
+//lb,lh,lbu,lhu逻辑
 
-mux4 #(.Width(8)) byte_mux(
+mux4 #(.Width(8)) lb_mux(
     .data0(data_rdata[7:0]),
     .data1(data_rdata[15:8]),
     .data2(data_rdata[23:16]),
@@ -52,10 +54,20 @@ mux4 #(.Width(8)) byte_mux(
     .result(lb_data)
 );
 
+mux2 #(.Width(16)) lh_mux(
+    .data0(data_rdata[15:0]),
+    .data1(data_rdata[31:16]),
+    .sel(byte_sel[1]),
+    .result(lh_data)
+);
+
 always @(*) begin
     case(EX_mem_load_type)
-        1'b0: MEM_mem_read_data = data_rdata;
-        1'b1: MEM_mem_read_data = {{24{lb_data[7]}},lb_data};
+        3'b000: MEM_mem_read_data = data_rdata;
+        3'b001: MEM_mem_read_data = {{24{lb_data[7]}},lb_data};//lb
+        3'b010: MEM_mem_read_data = {{16{lh_data[15]}},lh_data};//lh
+        3'b011: MEM_mem_read_data = {24'b0,lb_data};//lbu
+        3'b100: MEM_mem_read_data = {16'b0,lh_data};//lhu
         default:MEM_mem_read_data = data_rdata;
     endcase
 end
@@ -95,5 +107,6 @@ mux4 mem_forward_data_mux (
     .sel(EX_MemtoReg),
     .result(mem_forward_data)
 );
+
 
 endmodule

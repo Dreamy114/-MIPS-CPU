@@ -9,7 +9,7 @@ module ID_stage(
     input wire [31:0]WB_reg_write_data,
     input wire [1:0]BranchForwardA,
     input wire [1:0]BranchForwardB,
-    input wire [31:0]MEM_alu_result,
+    input wire [31:0]mem_forward_data,
     input wire [31:0]EX_alu_result,
 
     output wire [31:0]ID_imm,
@@ -29,9 +29,8 @@ module ID_stage(
     output wire ID_ready_go,
     output wire ID_rsUsed,
     output wire ID_rtUsed,
-    output wire ID_mem_load_type,
-    output wire ID_op_sb,
-    output wire ID_op_sh
+    output wire [2:0]ID_mem_load_type,
+    output wire [1:0]ID_mem_store_type
 );
 
 wire [1:0]RegDst;
@@ -99,7 +98,7 @@ assign branch_taken = ($signed(forward_a_src) > 0);//bgtz指令跳转信号
 mux4 forward_a_src_mux(
     .data0(reg_read_data1),
     .data1(EX_alu_result),
-    .data2(MEM_alu_result),
+    .data2(mem_forward_data),
     .data3(WB_reg_write_data),
     .sel(BranchForwardA),
     .result(forward_a_src)
@@ -108,7 +107,7 @@ mux4 forward_a_src_mux(
 mux4 forward_b_src_mux(
     .data0(reg_read_data2),
     .data1(EX_alu_result),
-    .data2(MEM_alu_result),
+    .data2(mem_forward_data),
     .data3(WB_reg_write_data),
     .sel(BranchForwardB),
     .result(forward_b_src)
@@ -133,8 +132,7 @@ control_unit control_unit_u(
 .rtUsed(ID_rtUsed),
 .sel_imm(sel_imm),
 .mem_load_type(ID_mem_load_type),
-.op_sb(ID_op_sb),
-.op_sh(ID_op_sh)
+.mem_store_type(ID_mem_store_type)
 );
 
 endmodule
